@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Scientific Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background 0.3s;
+    }
+    body.dark {
+      background: #2c3e50;
+      color: #ecf0f1;
+    }
+    .calculator {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.2);
+      max-width: 400px;
+      width: 90%;
+    }
+    body.dark .calculator {
+      background: #34495e;
+    }
+    #display {
+      width: 100%;
+      height: 60px;
+      font-size: 24px;
+      text-align: right;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+    body.dark #display {
+      background: #2c3e50;
+      color: #ecf0f1;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #2980b9;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #1abc9c;
+      transform: scale(1.05);
+    }
+    .zero {
+      grid-column: span 2;
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .theme-toggle, .clear-history {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #27ae60;
+      color: white;
+    }
+    .theme-toggle:hover, .clear-history:hover {
+      background: #1e8449;
+    }
+    .history {
+      margin-top: 15px;
+      max-height: 100px;
+      overflow-y: auto;
+      background: #ddd;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    body.dark .history {
+      background: #2c3e50;
+      color: #ecf0f1;
+    }
+    @media screen and (max-width: 500px) {
+      button {
+        font-size: 16px;
+        padding: 12px;
+      }
+      #display {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" readonly />
+    <div class="buttons">
+      <button onclick="clearDisplay()">C</button>
+      <button onclick="deleteLast()">←</button>
+      <button onclick="append('%')">%</button>
+      <button onclick="append('/')">/</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button onclick="append('*')">*</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button onclick="append('-')">-</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button onclick="append('+')">+</button>
+
+      <button class="zero" onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+      <button onclick="calculate()">=</button>
+
+      <button onclick="append('Math.PI')">π</button>
+      <button onclick="square()">x²</button>
+      <button onclick="sqrt()">√</button>
+      <button onclick="log()">log</button>
+      <button onclick="trig('sin')">sin</button>
+      <button onclick="trig('cos')">cos</button>
+      <button onclick="trig('tan')">tan</button>
+      <button onclick="append('(')">(</button>
+      <button onclick="append(')')">)</button>
+    </div>
+
+    <div class="controls">
+      <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+      <button class="clear-history" onclick="clearHistory()">Clear History</button>
+    </div>
+
+    <div class="history" id="history"></div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const historyEl = document.getElementById('history');
+    let currentInput = '';
+
+    function append(value) {
+      currentInput += value;
+      display.value = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '';
+      display.value = '';
+    }
+
+    function deleteLast() {
+      currentInput = currentInput.slice(0, -1);
+      display.value = currentInput;
+    }
+
+    function calculate() {
+      try {
+        const result = eval(currentInput);
+        display.value = result;
+        addToHistory(currentInput + ' = ' + result);
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+        currentInput = '';
+      }
+    }
+
+    function square() {
+      try {
+        const result = Math.pow(eval(currentInput), 2);
+        display.value = result;
+        addToHistory(currentInput + '² = ' + result);
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function sqrt() {
+      try {
+        const result = Math.sqrt(eval(currentInput));
+        display.value = result;
+        addToHistory('√' + currentInput + ' = ' + result);
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function log() {
+      try {
+        const result = Math.log10(eval(currentInput));
+        display.value = result;
+        addToHistory('log(' + currentInput + ') = ' + result);
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function trig(func) {
+      try {
+        const val = eval(currentInput);
+        const result = Math[func](val * Math.PI / 180);
+        display.value = result;
+        addToHistory(func + '(' + val + '°) = ' + result);
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function addToHistory(entry) {
+      const item = document.createElement('div');
+      item.textContent = entry;
+      historyEl.prepend(item);
+    }
+
+    function clearHistory() {
+      historyEl.innerHTML = '';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if ('0123456789.+-*/()%'.includes(e.key)) {
+        append(e.key);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === 'Backspace') {
+        deleteLast();
+      } else if (e.key === 'Escape') {
+        clearDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
